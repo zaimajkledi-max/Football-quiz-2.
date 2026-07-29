@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="el"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Football Couch Quiz</title>
+<style>
+body{margin:0;background:#071b22;color:#fff;font-family:Arial,sans-serif}main{max-width:900px;margin:auto;padding:20px}
+.card{background:#172d40;border:2px solid #35dfad;border-radius:22px;padding:20px;margin-top:20px}
+h1{text-align:center;font-size:38px}button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px;margin:5px;font-weight:bold}
+.go{background:#35dfad;color:#062019}.back{background:#243c51;color:#fff}.hidden{display:none}
+.names{display:flex;gap:10px}.names input{flex:1;padding:13px;border-radius:9px;border:1px solid #567;background:#091820;color:#fff}
+.board{border:2px solid #27766d;border-radius:20px;overflow:hidden}.row{display:grid;grid-template-columns:1.4fr 1fr 1fr;border-bottom:2px solid #27766d}.row:last-child{border:0}
+.cat{padding:18px;font-weight:bold;display:flex;align-items:center;gap:10px}.icon{font-size:28px}
+.tile{width:calc(100% - 20px);background:#304158;color:#fff;border:2px solid #35dfad;font-size:34px;min-height:75px}.tile:disabled{opacity:.25}
+.scores{display:flex;justify-content:space-between;font-size:20px;font-weight:bold}.q{text-align:center}.answers{display:grid;grid-template-columns:1fr 1fr}.ans{background:#263f54;color:#fff;border:2px solid #466578}.ok{background:#176249!important}.bad{background:#71333c!important}
+@media(max-width:600px){h1{font-size:29px}.names,.answers{display:grid;grid-template-columns:1fr}.cat{padding:10px 7px;font-size:13px}.tile{font-size:27px;margin:5px;min-height:65px}}
+</style></head><body><main>
+<section id="home" class="card"><h1>⚽ FOOTBALL COUCH QUIZ</h1><button id="play" class="go" style="width:100%">FOOTBALL QUIZ</button></section>
+<section id="setup" class="card hidden"><h2>Παίκτες</h2><div class="names"><input id="p1" placeholder="Player 1"><input id="p2" placeholder="Player 2"></div><br><button id="start" class="go">START MATCH</button><button id="home1" class="back">ΠΙΣΩ</button></section>
+<section id="game" class="hidden"><div class="scores"><span id="n1"></span><span id="turn"></span><span id="n2"></span></div><div class="card"><div id="board" class="board"></div></div></section>
+<section id="q" class="card q hidden"></section>
+<section id="end" class="card q hidden"><h2>🏆 ΤΕΛΟΣ</h2><h2 id="winner"></h2><p id="final"></p><button class="go" onclick="location.reload()">ΝΕΟ ΠΑΙΧΝΙΔΙ</button></section>
+</main>
+<script>
+const C=[
+["📖","ΙΣΤΟΡΙΑ",[
+[2,"Ποια χώρα κατέκτησε το πρώτο Παγκόσμιο Κύπελλο;",["Ουρουγουάη","Ιταλία","Βραζιλία","Γαλλία"],0],
+[3,"Ποιος πήρε το πρώτο Κύπελλο Πρωταθλητριών;",["Ρεάλ Μαδρίτης","Μίλαν","Μπενφίκα","Ρεμς"],0]]],
+["🌍","ΓΕΩΓΡΑΦΙΑ",[
+[2,"Σε ποια χώρα βρίσκεται το Maracanã;",["Βραζιλία","Αργεντινή","Μεξικό","Χιλή"],0],
+[3,"Σε ποια πόλη βρίσκεται το Wembley;",["Λονδίνο","Μάντσεστερ","Λίβερπουλ","Παρίσι"],0]]],
+["🔝","TOP 5",[
+[3,"Ποια χώρα έχει 5 Παγκόσμια Κύπελλα;",["Βραζιλία","Γερμανία","Ιταλία","Αργεντινή"],0],
+[3,"Ποιος έχει τις περισσότερες κατακτήσεις Champions League;",["Ρεάλ Μαδρίτης","Μίλαν","Λίβερπουλ","Μπάγερν"],0]]],
+["✈️","CAREER PATH",[
+[2,"Sporting → Man United → Real Madrid → Juventus",["Κριστιάνο Ρονάλντο","Φίγκο","Νάνι","Ρούνεϊ"],0],
+[2,"Ajax → Juventus → Inter → Barcelona → Milan",["Ιμπραΐμοβιτς","Μπάτζιο","Σουάρες","Ντάβιντς"],0]]],
+["🛑","GUESS THE LOGO",[
+[2,"«The Gunners» είναι το παρατσούκλι ποιας ομάδας;",["Άρσεναλ","Τσέλσι","Λίβερπουλ","Τότεναμ"],0],
+[2,"Ποια ομάδα έχει τον κόκκινο διάβολο στο έμβλημα;",["Μάντσεστερ Γιουνάιτεντ","Άρσεναλ","Λίβερπουλ","Νιούκαστλ"],0]]],
+["🔗","CLUB LINK",[
+[2,"Ρονάλντο και Ζιντάν έπαιξαν και οι δύο σε ποια ομάδα;",["Ρεάλ Μαδρίτης","Γιουβέντους","Μάντσεστερ Γιουνάιτεντ","Μαρσέιγ"],0],
+[2,"Σαλάχ και Ντρογκμπά έπαιξαν και οι δύο σε ποια ομάδα;",["Τσέλσι","Λίβερπουλ","Άρσεναλ","Σίτι"],0]]],
+["🏆","3-PEAT",[
+[1,"Ποια έχει κατακτήσει Champions League τουλάχιστον 3 φορές;",["Μίλαν","Μαρσέιγ","Σέλτικ","Άστον Βίλα"],0],
+[1,"Ποια χώρα έχει πάνω από 2 Παγκόσμια Κύπελλα;",["Βραζιλία","Ισπανία","Αγγλία","Ολλανδία"],0]]],
+["🔢","MULTIPLE CHOICE",[
+[1,"Πόσοι παίκτες ξεκινούν κανονικά;",["11","10","12","9"],0],
+[1,"Πόσα λεπτά διαρκεί κανονικά το ματς;",["90","80","100","120"],0]]]
+];
+let S={p:["Player 1","Player 2"],score:[0,0],turn:0,used:[]};
+const $=x=>document.getElementById(x);
+function view(id){["home","setup","game","q","end"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden")}
+function draw(){let b="";C.forEach((c,i)=>{b+=`<div class="row"><div class="cat"><span class="icon">${c[0]}</span>${c[1]}</div>`;c[2].forEach((x,j)=>{let id=i+"-"+j,u=S.used.includes(id);b+=`<button class="tile" ${u?"disabled":""} data-id="${id}">${u?"—":x[0]}</button>`});b+="</div>"});$("board").innerHTML=b;$("n1").textContent=S.p[0]+": "+S.score[0];$("n2").textContent=S.p[1]+": "+S.score[1];$("turn").textContent="ΣΕΙΡΑ: "+S.p[S.turn];document.querySelectorAll(".tile:not(:disabled)").forEach(x=>x.onclick=()=>question(x.dataset.id))}
+function question(id){S.used.push(id);let a=id.split("-"),x=C[+a[0]][2][+a[1]];view("q");$("q").innerHTML=`<div>${x[0]} ΠΟΝΤΟΙ</div><h2>${x[1]}</h2><div class="answers">${x[2].map((v,i)=>`<button class="ans" data-i="${i}">${v}</button>`).join("")}</div>`;document.querySelectorAll(".ans").forEach(b=>b.onclick=()=>answer(x,+b.dataset.i))}
+function answer(x,i){let bs=[...document.querySelectorAll(".ans")];bs.forEach(b=>b.disabled=true);bs[i].classList.add(i===x[3]?"ok":"bad");bs[x[3]].classList.add("ok");if(i===x[3])S.score[S.turn]+=x[0];$("q").insertAdjacentHTML("beforeend",`<p>${i===x[3]?"✅ Σωστό!":"❌ Λάθος!"}</p><button id="next" class="go">ΣΥΝΕΧΕΙΑ</button>`);$("next").onclick=()=>{if(S.used.length===16){end()}else{S.turn=1-S.turn;view("game");draw()}}}
+function end(){view("end");$("winner").textContent=S.score[0]===S.score[1]?"🤝 Ισοπαλία":S.score[0]>S.score[1]?"🏆 "+S.p[0]:"🏆 "+S.p[1];$("final").textContent=S.score[0]+" — "+S.score[1]}
+$("play").onclick=()=>view("setup");$("home1").onclick=()=>view("home");$("start").onclick=()=>{S.p=[$("p1").value.trim()||"Player 1",$("p2").value.trim()||"Player 2"];S.score=[0,0];S.turn=0;S.used=[];view("game");draw()}
+</script></body></html>
